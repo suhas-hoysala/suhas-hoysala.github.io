@@ -11,6 +11,9 @@
 # next.js
 /.next/
 /out/
+/github-pages/.next/
+/github-pages/out/
+/github-pages/next-env.d.ts
 
 # production
 /build
