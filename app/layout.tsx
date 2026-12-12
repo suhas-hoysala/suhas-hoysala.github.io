@@ -7,9 +7,10 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { PreloadResources } from './preload';
 import { SandpackCSS } from './blog/[slug]/sandpack';
+import { siteUrl } from './site-url';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://suhas-hoysala.github.io'),
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'Suhas Hoysala',
     template: '%s | Suhas Hoysala',
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Suhas Hoysala',
     description: 'Personal writing and projects by Suhas Hoysala.',
-    url: 'https://suhas-hoysala.github.io',
+    url: siteUrl,
     siteName: 'Suhas Hoysala',
     locale: 'en_US',
     type: 'website',

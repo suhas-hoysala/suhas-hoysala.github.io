@@ -1,6 +1,5 @@
 import { getBlogCollections, getBlogPosts } from 'app/db/blog';
-
-const siteUrl = 'https://suhas-hoysala.github.io';
+import { siteUrl } from './site-url';
 
 export default async function sitemap() {
   let blogs = getBlogPosts().map((post) => ({

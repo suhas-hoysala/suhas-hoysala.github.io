@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { NextRequest } from 'next/server';
+import { siteUrl } from 'app/site-url';
 
 export const runtime = 'edge';
 
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
           flexDirection: 'column',
           alignItems: 'flex-start',
           justifyContent: 'center',
-          backgroundImage: 'url(https://suhas-hoysala.github.io/og-bg.png)',
+          backgroundImage: `url(${siteUrl}/og-bg.png)`,
         }}
       >
         <div

@@ -11,8 +11,10 @@ bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Copy `.env.example` to
-`.env.local` if you want to use the database-backed guestbook or authentication.
-The site and blog content can be developed without adding environment variables.
+`.env.local` to configure the database-backed guestbook and authentication.
+Set `AUTH_SECRET` to the output of `openssl rand -base64 32`, then fill in the
+GitHub OAuth and Postgres values. The rest of the site and blog content can be
+developed without these services.
 
 ## Add a blog or post
 
@@ -49,6 +51,56 @@ listed at `/blog`, with each collection at `/blogs/{folder-name}`.
 
 Existing MDX features, including custom components, remain available in posts.
 The production build no longer runs a setup script that deletes content.
+
+## Deploy to Vercel
+
+Import `suhas-hoysala/suhas-hoysala.github.io` as a new project in Vercel. Keep
+the root directory set to `./` and the framework preset set to Next.js. Vercel
+will build and host the server-rendered routes; pushes to `main` deploy to the
+project's production deployment.
+
+The GitHub Pages address (`suhas-hoysala.github.io`) is owned by GitHub and
+cannot be assigned as a Vercel domain. Use the `*.vercel.app` production domain
+or connect a custom domain you own. Open Graph links and canonical URLs use
+Vercel's production domain automatically, or `NEXT_PUBLIC_SITE_URL` if set.
+
+For the guestbook, add these environment variables to the Vercel project:
+
+- `AUTH_SECRET`: a private random value (generate with `openssl rand -base64 32`)
+- `OAUTH_CLIENT_KEY` and `OAUTH_CLIENT_SECRET`: a GitHub OAuth app's credentials
+- `POSTGRES_URL`: a Postgres connection string
+- `SITE_OWNER_EMAIL`: the GitHub account email permitted to administer entries
+
+Set the GitHub OAuth app's callback URL to
+`https://<your-production-domain>/api/auth/callback/github`. After provisioning
+the database, create the tables used by the app:
+
+```sql
+CREATE TABLE redirects (
+  id SERIAL PRIMARY KEY,
+  source VARCHAR(255) NOT NULL,
+  destination VARCHAR(255) NOT NULL,
+  permanent BOOLEAN NOT NULL
+);
+
+CREATE TABLE guestbook (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  body TEXT NOT NULL,
+  created_by VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL,
+  updated_at TIMESTAMP
+);
+
+CREATE TABLE views (
+  slug VARCHAR(255) PRIMARY KEY,
+  count INT NOT NULL
+);
+```
+
+Guestbook email notifications are optional. To enable them, also set
+`GUESTBOOK_FROM_EMAIL` to a verified Resend sender and `RESEND_SECRET`. Apply
+environment-variable changes and redeploy the project.
 
 ## Optional guestbook configuration
 
