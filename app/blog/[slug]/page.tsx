@@ -23,8 +23,8 @@ export async function generateMetadata({
     image,
   } = post.metadata;
   let ogImage = image
-    ? `${siteUrl}${image}`
-    : `${siteUrl}/og?title=${encodeURIComponent(title)}`;
+    ? `https://suhas-hoysala.github.io${image}`
+    : `https://suhas-hoysala.github.io/og?title=${encodeURIComponent(title)}`;
 
   return {
     title,
@@ -34,7 +34,7 @@ export async function generateMetadata({
       description,
       type: 'article',
       publishedTime,
-      url: `${siteUrl}/blog/${post.slug}`,
+      url: `https://suhas-hoysala.github.io/blog/${post.slug}`,
       images: [
         {
           url: ogImage,
@@ -103,9 +103,9 @@ export default function Blog({ params }) {
             dateModified: post.metadata.publishedAt,
             description: post.metadata.summary,
             image: post.metadata.image
-              ? `${siteUrl}${post.metadata.image}`
-              : `${siteUrl}/og?title=${encodeURIComponent(post.metadata.title)}`,
-            url: `${siteUrl}/blog/${post.slug}`,
+              ? `https://suhas-hoysala.github.io${post.metadata.image}`
+              : `https://suhas-hoysala.github.io/og?title=${encodeURIComponent(post.metadata.title)}`,
+            url: `https://suhas-hoysala.github.io/blog/${post.slug}`,
             author: {
               '@type': 'Person',
               name: 'Suhas Hoysala',
