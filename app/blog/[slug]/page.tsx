@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { CustomMDX } from 'app/components/mdx';
 import { getViewsCount } from 'app/db/queries';
 import { getBlogPosts } from 'app/db/blog';
+import { siteUrl } from 'app/site-url';
 import ViewCounter from '../view-counter';
 import { increment } from 'app/db/actions';
 

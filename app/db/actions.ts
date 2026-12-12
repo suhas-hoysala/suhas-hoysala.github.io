@@ -34,12 +34,16 @@ export async function saveGuestbookEntry(formData: FormData) {
   let created_by = session.user?.name as string;
   let ownerEmail = process.env.SITE_OWNER_EMAIL;
   let fromEmail = process.env.GUESTBOOK_FROM_EMAIL;
+  let resendSecret = process.env.RESEND_SECRET;
 
   if (!session.user) {
     throw new Error('Unauthorized');
   }
-  if (!ownerEmail || !fromEmail || !process.env.RESEND_SECRET) {
-    throw new Error('Guestbook email notifications are not configured.');
+  if (
+    (fromEmail || resendSecret) &&
+    (!ownerEmail || !fromEmail || !resendSecret)
+  ) {
+    throw new Error('Guestbook email notifications are only partially configured.');
   }
 
   let entry = formData.get('entry')?.toString() || '';
@@ -52,22 +56,24 @@ export async function saveGuestbookEntry(formData: FormData) {
 
   revalidatePath('/guestbook');
 
-  let data = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_SECRET}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: fromEmail,
-      to: ownerEmail,
-      subject: 'New Guestbook Entry',
-      html: `<p>Email: ${email}</p><p>Message: ${body}</p>`,
-    }),
-  });
+  if (fromEmail && ownerEmail && resendSecret) {
+    let data = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendSecret}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: ownerEmail,
+        subject: 'New Guestbook Entry',
+        html: `<p>Email: ${email}</p><p>Message: ${body}</p>`,
+      }),
+    });
 
-  let response = await data.json();
-  console.log('Email sent', response);
+    let response = await data.json();
+    console.log('Email sent', response);
+  }
 }
 
 export async function deleteGuestbookEntries(selectedEntries: string[]) {
