@@ -3,6 +3,7 @@
 import { auth } from 'app/auth';
 import { type Session } from 'next-auth';
 import { sql } from './postgres';
+import { createGuestbookEntry } from './guestbook';
 import { revalidatePath, unstable_noStore as noStore } from 'next/cache';
 
 export async function increment(slug: string) {
@@ -30,50 +31,24 @@ async function getSession(): Promise<Session> {
 
 export async function saveGuestbookEntry(formData: FormData) {
   let session = await getSession();
-  let email = session.user?.email as string;
-  let created_by = session.user?.name as string;
-  let ownerEmail = process.env.SITE_OWNER_EMAIL;
-  let fromEmail = process.env.GUESTBOOK_FROM_EMAIL;
-  let resendSecret = process.env.RESEND_SECRET;
-
-  if (!session.user) {
-    throw new Error('Unauthorized');
-  }
-  if (
-    (fromEmail || resendSecret) &&
-    (!ownerEmail || !fromEmail || !resendSecret)
-  ) {
-    throw new Error('Guestbook email notifications are only partially configured.');
+  let user = session.user;
+  if (!user?.email) {
+    throw new Error('Your GitHub account must have a verified email address.');
   }
 
-  let entry = formData.get('entry')?.toString() || '';
-  let body = entry.slice(0, 500);
+  let email = user.email;
+  let body = formData.get('entry')?.toString().trim() || '';
+  if (!body || body.length > 500) {
+    throw new Error('Guestbook entries must be between 1 and 500 characters.');
+  }
 
-  await sql`
-    INSERT INTO guestbook (email, body, created_by, created_at)
-    VALUES (${email}, ${body}, ${created_by}, NOW())
-  `;
+  await createGuestbookEntry({
+    email,
+    createdBy: user.name || email,
+    body,
+  });
 
   revalidatePath('/guestbook');
-
-  if (fromEmail && ownerEmail && resendSecret) {
-    let data = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendSecret}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: ownerEmail,
-        subject: 'New Guestbook Entry',
-        html: `<p>Email: ${email}</p><p>Message: ${body}</p>`,
-      }),
-    });
-
-    let response = await data.json();
-    console.log('Email sent', response);
-  }
 }
 
 export async function deleteGuestbookEntries(selectedEntries: string[]) {
