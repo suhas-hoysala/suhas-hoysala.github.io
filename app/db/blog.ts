@@ -76,6 +76,9 @@ function extractTweetIds(content: string) {
 
 export function getBlogPosts(): BlogPost[] {
   let contentDir = path.join(process.cwd(), 'content');
+  if (!fs.existsSync(contentDir)) {
+    contentDir = path.join(process.cwd(), '..', 'content');
+  }
 
   return getMDXFiles(contentDir).map((filePath) => {
     let { metadata, content } = readMDXFile(filePath);

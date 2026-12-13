@@ -52,17 +52,31 @@ listed at `/blog`, with each collection at `/blogs/{folder-name}`.
 Existing MDX features, including custom components, remain available in posts.
 The production build no longer runs a setup script that deletes content.
 
-## Deploy to Vercel
+## Hosting
 
-Import `suhas-hoysala/suhas-hoysala.github.io` as a new project in Vercel. Keep
-the root directory set to `./` and the framework preset set to Next.js. Vercel
-will build and host the server-rendered routes; pushes to `main` deploy to the
-project's production deployment.
+GitHub Pages serves a static export built from `github-pages/`. Pushes to
+`main` run `.github/workflows/deploy-pages.yml`; in repository Settings >
+Pages, set the source to **GitHub Actions**. Run `bun run build:github-pages`
+to build the export locally. The static site shares the app's pages and MDX
+content, including each blog collection and post. The GitHub Pages host is the
+root domain `https://suhas-hoysala.github.io`, so no `basePath` is needed.
+
+GitHub Pages only hosts static files. The guestbook page links to the Vercel
+application, where GitHub sign-in, guestbook submissions, administration, and
+database-backed view counts are served when the required Vercel environment
+variables and database schema are configured. The Vercel application continues
+to deploy from the repository root and retains its server-side features.
 
 The GitHub Pages address (`suhas-hoysala.github.io`) is owned by GitHub and
-cannot be assigned as a Vercel domain. Use the `*.vercel.app` production domain
-or connect a custom domain you own. Open Graph links and canonical URLs use
-Vercel's production domain automatically, or `NEXT_PUBLIC_SITE_URL` if set.
+cannot be assigned as a Vercel domain. Open Graph links and canonical URLs use
+the URL set in `NEXT_PUBLIC_SITE_URL`, or the deployment host when running on
+Vercel.
+
+## Deploy the server-side application to Vercel
+
+The Vercel project uses the repository root (`./`) and the Next.js framework
+preset. Pushes to `main` deploy the server-rendered application to its
+production domain.
 
 For the guestbook, add these environment variables to the Vercel project:
 
