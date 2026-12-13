@@ -61,11 +61,13 @@ to build the export locally. The static site shares the app's pages and MDX
 content, including each blog collection and post. The GitHub Pages host is the
 root domain `https://suhas-hoysala.github.io`, so no `basePath` is needed.
 
-GitHub Pages only hosts static files. The guestbook page links to the Vercel
-application, where GitHub sign-in, guestbook submissions, administration, and
-database-backed view counts are served when the required Vercel environment
-variables and database schema are configured. The Vercel application continues
-to deploy from the repository root and retains its server-side features.
+GitHub Pages only hosts static files. Its guestbook interface calls the Vercel
+API for GitHub sign-in and database-backed entries; the Vercel guestbook page is
+not opened during normal use. Admin pages and database-backed view counts
+remain on Vercel. See [the guestbook setup
+guide](docs/github-pages-guestbook.md) for OAuth, environment variables, and
+database setup. The Vercel application continues to deploy from the repository
+root.
 
 The GitHub Pages address (`suhas-hoysala.github.io`) is owned by GitHub and
 cannot be assigned as a Vercel domain. Open Graph links and canonical URLs use
@@ -78,7 +80,8 @@ The Vercel project uses the repository root (`./`) and the Next.js framework
 preset. Pushes to `main` deploy the server-rendered application to its
 production domain.
 
-For the guestbook, add these environment variables to the Vercel project:
+For the guestbook, add these environment variables to the Vercel project as
+described in the [guestbook setup guide](docs/github-pages-guestbook.md):
 
 - `AUTH_SECRET`: a private random value (generate with `openssl rand -base64 32`)
 - `OAUTH_CLIENT_KEY` and `OAUTH_CLIENT_SECRET`: a GitHub OAuth app's credentials
