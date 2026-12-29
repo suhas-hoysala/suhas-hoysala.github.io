@@ -2,6 +2,8 @@ import { metric } from '@vercel/functions';
 import { auth } from 'app/auth';
 import { createGuestbookHandoff } from 'app/db/guestbook-api';
 
+export const dynamic = 'force-dynamic';
+
 const PAGES_ORIGIN = 'https://suhas-hoysala.github.io';
 const PAGES_GUESTBOOK_URL = `${PAGES_ORIGIN}/guestbook/`;
 
