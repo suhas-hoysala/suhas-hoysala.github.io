@@ -11,6 +11,44 @@ GitHub Pages cannot store guestbook entries or protect secrets, so the database
 and GitHub OAuth credentials must remain on Vercel. Do not put credentials in
 `NEXT_PUBLIC_*` variables or in the Pages workflow.
 
+## Run and test locally with Bun
+
+Follow the step-by-step local setup in the [README](../README.md#run-locally).
+It creates a local PostgreSQL container and points `.env.local` at
+`127.0.0.1:55432`; local app code rejects remote database hosts to prevent
+accidental writes to the hosted database. `.env.local` is ignored by Git and
+must never be committed.
+
+GitHub allows up to 10 callback URLs per OAuth App. You can use the same app
+for local and production sign-in. Add the localhost URL as an additional
+callback; do not replace or delete the production callback:
+
+| GitHub field | Value |
+| --- | --- |
+| Homepage URL | `http://localhost:3000` |
+| Authorization callback URL | `http://localhost:3000/api/auth/callback/github` |
+
+Use that OAuth App's client ID and secret in `.env.local`. For safe write
+testing, use the local Postgres database from the README; local app code blocks
+remote database hosts.
+
+If GitHub reports that the `redirect_uri` is not associated with the
+application, add `http://localhost:3000/api/auth/callback/github` as an
+additional callback to the OAuth App identified by `OAUTH_CLIENT_KEY`. Verify
+that `OAUTH_CLIENT_KEY` and `OAUTH_CLIENT_SECRET` in `.env.local` belong to
+that same app, then restart the local server. Keep the production callback.
+
+Then run:
+
+```bash
+bun install
+bun run dev
+```
+
+Open `http://localhost:3000/guestbook/`. The app uses the root Next.js guestbook
+locally, while the static GitHub Pages UI continues to call the Vercel API.
+The database tables below must exist before entries can load or be submitted.
+
 ## 1. Create a GitHub OAuth App
 
 Open GitHub **Settings → Developer settings → OAuth Apps → New OAuth App**.
