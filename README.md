@@ -5,16 +5,124 @@ and Tailwind CSS.
 
 ## Run locally
 
+These steps create a PostgreSQL database on your computer. The local app is
+blocked from connecting to remote databases, so guestbook posts made locally
+cannot be written to the hosted database.
+
+1. Install [Bun](https://bun.sh/) and [Docker Desktop](https://www.docker.com/products/docker-desktop/), then open Docker Desktop.
+2. In a terminal, from this repository folder, install the packages and create a local database container:
+
 ```bash
 bun install
-bun dev
+docker run --name suhas-local-postgres \
+  --publish 127.0.0.1:55432:5432 \
+  --env POSTGRES_USER=guestbook \
+  --env POSTGRES_PASSWORD=local-dev-only \
+  --env POSTGRES_DB=guestbook \
+  --volume suhas-local-postgres-data:/var/lib/postgresql/data \
+  --detach postgres:16-alpine
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Copy `.env.example` to
-`.env.local` to configure the database-backed guestbook and authentication.
-Set `AUTH_SECRET` to the output of `openssl rand -base64 32`, then fill in the
-GitHub OAuth and Postgres values. The rest of the site and blog content can be
-developed without these services.
+   Run that `docker run` command only once. On later runs, start the existing
+   database with `docker start suhas-local-postgres`.
+
+3. Create the tables in the local database:
+
+```bash
+docker exec -i suhas-local-postgres psql -U guestbook -d guestbook <<'SQL'
+CREATE TABLE IF NOT EXISTS redirects (
+  id SERIAL PRIMARY KEY,
+  source VARCHAR(255) NOT NULL,
+  destination VARCHAR(255) NOT NULL,
+  permanent BOOLEAN NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS guestbook (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  body TEXT NOT NULL,
+  created_by VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL,
+  updated_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS views (
+  slug VARCHAR(255) PRIMARY KEY,
+  count INT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS guestbook_api_tokens (
+  token_hash CHAR(64) PRIMARY KEY,
+  token_type VARCHAR(16) NOT NULL
+    CHECK (token_type IN ('handoff', 'session')),
+  email VARCHAR(255) NOT NULL,
+  created_by VARCHAR(255) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS guestbook_api_tokens_expires_at_idx
+  ON guestbook_api_tokens (expires_at);
+SQL
+```
+
+4. Create `.env.local` from the example:
+
+```bash
+cp -n .env.example .env.local
+```
+
+   The `-n` option keeps an existing `.env.local` intact. Open `.env.local` in
+   a text editor. Set `POSTGRES_URL` to this exact local
+   address—do not paste the Vercel/online database URL here:
+
+```text
+POSTGRES_URL=postgres://guestbook:local-dev-only@127.0.0.1:55432/guestbook
+```
+
+   Keep `AUTH_SECRET` private; generate one with `openssl rand -base64 32`.
+   For GitHub sign-in, use the OAuth App whose Client ID and Client secret are
+   in `OAUTH_CLIENT_KEY` and `OAUTH_CLIENT_SECRET`. In GitHub, open **Settings
+   → Developer settings → OAuth Apps → your app** and add this as an
+   **additional** Authorization callback URL:
+
+```text
+http://localhost:3000/api/auth/callback/github
+```
+
+   Keep the existing production callback URL; do not replace or delete it.
+   GitHub allows up to 10 callback URLs for an OAuth App. Restart
+   `bun run dev` after changing `.env.local`. See GitHub's
+   [OAuth App registration instructions](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app)
+   and the [guestbook setup guide](docs/github-pages-guestbook.md).
+
+   **If GitHub says “The `redirect_uri` is not associated with this
+   application,”** the app identified by the client ID in `.env.local` does
+   not have the local callback registered. Open that OAuth App's settings and
+   add this exact URL as an additional callback:
+
+```text
+http://localhost:3000/api/auth/callback/github
+```
+
+   Keep the production callback too, then restart `bun run dev`. Check that
+   `OAUTH_CLIENT_KEY` and `OAUTH_CLIENT_SECRET` in `.env.local` belong to the
+   same OAuth App you edited.
+
+5. Start the site:
+
+```bash
+bun run dev
+```
+
+   Open [http://localhost:3000/guestbook/](http://localhost:3000/guestbook/).
+   Stop the site with **Ctrl+C**. Your local database keeps its data; stop it
+   when you are finished with `docker stop suhas-local-postgres`, and start it
+   next time with `docker start suhas-local-postgres`.
+
+The database host guard rejects remote `POSTGRES_URL` values in local runs.
+The rest of the site and blog content can also be developed without setting up
+the database or OAuth.
 
 ## Add a blog or post
 

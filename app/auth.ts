@@ -9,6 +9,7 @@ export const {
     GitHub({
       clientId: process.env.OAUTH_CLIENT_KEY as string,
       clientSecret: process.env.OAUTH_CLIENT_SECRET as string,
+      issuer: 'https://github.com/login/oauth',
     }),
   ],
 });
